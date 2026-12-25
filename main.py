@@ -156,6 +156,8 @@ def on_batch(state, batch):
     if _S["first_slot"] is None:
         _S["first_slot"] = now
     elapsed = max(0, now - as_int(_S["first_slot"]))
+    if not events and not getattr(state, "positions", {}) and not getattr(state, "pending", {}):
+        return []
     cycle = elapsed // CYCLE_SLOTS
     cycle_buys = _S["cycle_buys"].setdefault(cycle, set())
     ever = _S["ever_bought"]
@@ -276,7 +278,7 @@ def on_batch(state, batch):
         )
         if exit_now:
             slippage = (
-                1000 if gain <= -0.20 or draw_from_peak <= -0.12 else 700
+                1600 if gain <= -0.20 or draw_from_peak <= -0.12 else 900
             )
             orders.append(
                 {
@@ -301,7 +303,7 @@ def on_batch(state, batch):
                         "side": "sell",
                         "mint": mint,
                         "token_amount": amount,
-                        "max_slippage_bps": 1000,
+                        "max_slippage_bps": 1600,
                     }
                 )
         return orders
@@ -425,7 +427,7 @@ def on_batch(state, batch):
                 "side": "buy",
                 "mint": mint,
                 "quote_lamports": amount,
-                "max_slippage_bps": 450,
+                "max_slippage_bps": 650,
             }
         )
         buy_budget -= amount + tx_fee
